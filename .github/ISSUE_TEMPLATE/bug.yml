@@ -1,0 +1,16 @@
+name: 问题反馈
+description: 报告侧键、快捷键、托盘或设置异常
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: MouseSide 版本、Windows 版本和鼠标型号
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤、预期结果与实际表现
+      description: 请注明侧键、目标应用和权限状态，隐去个人信息。
+    validations:
+      required: true
