@@ -14,12 +14,13 @@
 
 #include <windows.h>
 #include <string>
+#include "MouseSideVersion.h"
 
 namespace ms {
 
 // ---- 常量 ----
 constexpr wchar_t kAppName[]       = L"MouseSide";
-constexpr wchar_t kVersionText[]   = L"v1.0.2";
+constexpr wchar_t kVersionText[]   = MOUSESIDE_VERSION_TEXT;
 constexpr wchar_t kMutexName[]     = L"MouseSide_SingleInstance_5A1DC4";
 constexpr wchar_t kHiddenClass[]   = L"MouseSide_HiddenWindow";
 constexpr wchar_t kSettingsClass[] = L"MouseSide_SettingsWindow";

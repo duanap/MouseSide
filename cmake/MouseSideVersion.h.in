@@ -1,0 +1,2 @@
+#pragma once
+#define MOUSESIDE_VERSION_TEXT L"v@PROJECT_VERSION@"

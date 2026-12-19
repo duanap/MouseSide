@@ -1,5 +1,29 @@
 cmake_minimum_required(VERSION 3.20)
-project(MouseSide VERSION 1.0.2 LANGUAGES CXX RC)
+set(version_file "${CMAKE_CURRENT_SOURCE_DIR}/VERSION")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${version_file}")
+file(READ "${version_file}" version_text)
+string(STRIP "${version_text}" version_text)
+if(NOT version_text MATCHES "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$")
+    message(FATAL_ERROR "VERSION must contain major.minor.patch")
+endif()
+string(REPLACE "." ";" version_parts "${version_text}")
+foreach(part IN LISTS version_parts)
+    if(part GREATER 65535)
+        message(FATAL_ERROR "VERSION component exceeds 65535")
+    endif()
+endforeach()
+project(MouseSide VERSION "${version_text}" LANGUAGES CXX RC)
+
+set(RES "${CMAKE_CURRENT_SOURCE_DIR}/resources")
+set(GEN "${CMAKE_CURRENT_BINARY_DIR}/generated")
+string(REPLACE "." "," VERSION_TUPLE "${PROJECT_VERSION}.0")
+configure_file(cmake/MouseSideVersion.h.in generated/MouseSideVersion.h @ONLY)
+configure_file(resources/app.manifest.in generated/app.manifest @ONLY)
+configure_file(resources/app.rc.in generated/app.rc @ONLY)
+set(APP_RC "${GEN}/app.rc")
+set_property(SOURCE "${APP_RC}" PROPERTY OBJECT_DEPENDS
+    "${RES}/app.ico;${RES}/app_paused.ico;${GEN}/app.manifest")
+set(APP_INCLUDES "${CMAKE_CURRENT_SOURCE_DIR}/src" "${RES}" "${GEN}")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -21,7 +45,7 @@ set(MOUSESIDE_SOURCES
     src/MouseHook.cpp
     src/SettingsWindow.cpp
     src/TrayUI.cpp
-    src/app.rc
+    "${APP_RC}"
 )
 
 set(MOUSESIDE_HEADERS
@@ -31,15 +55,13 @@ set(MOUSESIDE_HEADERS
     src/MouseHook.h
     src/SettingsWindow.h
     src/TrayUI.h
-    src/resource.h
-    src/app.manifest
+    resources/resource.h
 )
 
 add_executable(MouseSide WIN32 ${MOUSESIDE_SOURCES} ${MOUSESIDE_HEADERS})
 
 target_include_directories(MouseSide PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-    ${CMAKE_CURRENT_SOURCE_DIR}/res
+    ${APP_INCLUDES}
 )
 
 target_compile_definitions(MouseSide PRIVATE
@@ -63,7 +85,7 @@ if(MSVC)
     target_compile_options(MouseSide PRIVATE /utf-8 /W4 /permissive- /Zc:__cplusplus)
     target_compile_options(MouseSide PRIVATE
         $<$<CONFIG:Release>:/O2> $<$<CONFIG:Release>:/Gy> $<$<CONFIG:Release>:/GF>)
-    target_link_options(MouseSide PRIVATE
+    target_link_options(MouseSide PRIVATE /MANIFEST:NO
         $<$<CONFIG:Release>:/OPT:REF> $<$<CONFIG:Release>:/OPT:ICF>)
 else()
     target_compile_options(MouseSide PRIVATE -Wall -Wextra -municode)
@@ -88,11 +110,12 @@ install(TARGETS MouseSide RUNTIME DESTINATION bin)
 # Regression tests use the real source and isolate desktop/input OS boundaries.
 include(CTest)
 if(BUILD_TESTING)
-    add_executable(MouseSideRegression tests/regression.cpp src/app.rc)
-    target_include_directories(MouseSideRegression PRIVATE src res)
+    add_executable(MouseSideRegression tests/regression.cpp "${APP_RC}")
+    target_include_directories(MouseSideRegression PRIVATE ${APP_INCLUDES})
     target_compile_definitions(MouseSideRegression PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
     target_link_libraries(MouseSideRegression PRIVATE user32 gdi32 shell32 ole32 advapi32 comctl32 shlwapi)
     if(MSVC)
+        target_link_options(MouseSideRegression PRIVATE /MANIFEST:NO)
         target_compile_options(MouseSideRegression PRIVATE /utf-8 /W4 /permissive-)
     else()
         target_compile_options(MouseSideRegression PRIVATE -Wall -Wextra)
