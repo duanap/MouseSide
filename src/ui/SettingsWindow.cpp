@@ -43,6 +43,25 @@ HFONT g_fontBold = nullptr;
 HFONT g_fontSmall = nullptr;
 HBRUSH g_bgBrush = nullptr;
 UINT g_dpi = 96;
+HWND g_hotButton = nullptr;
+
+LRESULT CALLBACK ButtonHover(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp,UINT_PTR id,DWORD_PTR) {
+    if(msg==WM_MOUSEMOVE && g_hotButton!=hwnd && IsWindowEnabled(hwnd)) {
+        TRACKMOUSEEVENT track{sizeof(track),TME_LEAVE,hwnd,0};
+        if(TrackMouseEvent(&track)) {
+            if(g_hotButton) InvalidateRect(g_hotButton,nullptr,FALSE);
+            g_hotButton=hwnd;
+            InvalidateRect(hwnd,nullptr,FALSE);
+        }
+    } else if(msg==WM_MOUSELEAVE || msg==WM_ENABLE || msg==WM_NCDESTROY) {
+        if(g_hotButton==hwnd) {
+            g_hotButton=nullptr;
+            InvalidateRect(hwnd,nullptr,FALSE);
+        }
+        if(msg==WM_NCDESTROY) RemoveWindowSubclass(hwnd,ButtonHover,id);
+    }
+    return DefSubclassProc(hwnd,msg,wp,lp);
+}
 
 void CreateFonts(UINT dpi) {
     if (g_font) DeleteObject(g_font);
@@ -147,8 +166,10 @@ void CreateControls() {
                              g_hInst, nullptr);
     };
 
-    for(const auto& item:kLayout)
-        create(L"BUTTON",item.name,item.id,BS_OWNERDRAW|WS_TABSTOP);
+    for(const auto& item:kLayout) {
+        if(const auto button=create(L"BUTTON",item.name,item.id,BS_OWNERDRAW|WS_TABSTOP))
+            SetWindowSubclass(button,ButtonHover,1,0);
+    }
 }
 
 Mapping& MappingForButton(int comboId) {
@@ -243,7 +264,7 @@ LRESULT CALLBACK SettingsProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         case WM_DRAWITEM: {
             auto& item=*reinterpret_cast<const DRAWITEMSTRUCT*>(lp);
             if(item.CtlType!=ODT_BUTTON) break;
-            Canvas{item.hDC,g_dpi,colors,g_font,g_fontBold,g_fontSmall}.button(item);
+            Canvas{item.hDC,g_dpi,colors,g_font,g_fontBold,g_fontSmall}.button(item,g_hotButton==item.hwndItem);
             return TRUE;
         }
         case WM_COMMAND: {

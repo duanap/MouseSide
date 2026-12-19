@@ -456,6 +456,50 @@ int wmain() {
         SetMappingEnabled(true);
         test::Check(IsWindowEnabled(combo) && IsWindowEnabled(record), "resume UI mismatch");
     });
+    run("Polished controls paint distinct states at five native DPI scales", [&] {
+        using namespace settings;
+        struct PaintSurface {
+            HDC dc=CreateCompatibleDC(nullptr);
+            HBITMAP bitmap{};
+            HGDIOBJ previous{};
+            PaintSurface() {
+                BITMAPINFO info{};
+                info.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);
+                info.bmiHeader.biWidth=260; info.bmiHeader.biHeight=-90;
+                info.bmiHeader.biPlanes=1; info.bmiHeader.biBitCount=32;
+                void* pixels=nullptr;
+                bitmap=CreateDIBSection(dc,&info,DIB_RGB_COLORS,&pixels,nullptr,0);
+                if(bitmap) previous=SelectObject(dc,bitmap);
+            }
+            ~PaintSurface() {
+                if(previous) SelectObject(dc,previous);
+                if(bitmap) DeleteObject(bitmap);
+                if(dc) DeleteDC(dc);
+            }
+        } surface;
+        test::Check(surface.dc&&surface.bitmap&&VectorDrawingReady(),"Win32 vector rendering unavailable");
+        const auto font=static_cast<HFONT>(GetStockObject(DEFAULT_GUI_FONT));
+        const HWND done=GetDlgItem(settings::g_hwnd,kIdDone);
+        const HWND combo=GetDlgItem(settings::g_hwnd,kIdCombo4);
+        test::Check(done&&combo,"native button controls missing");
+        for(const auto dpi:{96U,120U,144U,168U,192U}) for(bool dark:{false,true}) {
+            const Canvas c{surface.dc,dpi,PaletteFor(dark),font,font,font};
+            DRAWITEMSTRUCT item{};
+            item.CtlType=ODT_BUTTON; item.CtlID=kIdDone;
+            item.hwndItem=done; item.hDC=surface.dc;
+            item.rcItem=c.box(0,0,111,36);
+            const auto color=[&](bool hovered,UINT state) {
+                item.itemState=state;
+                c.button(item,hovered);
+                GdiFlush();
+                return GetPixel(surface.dc,c.px(10),c.px(18));
+            };
+            const auto idle=color(false,0),hover=color(true,0),press=color(true,ODS_SELECTED);
+            test::Check(idle!=hover&&hover!=press&&idle!=press,"primary paint states are indistinguishable");
+            item.CtlID=kIdCombo4; item.hwndItem=combo; item.rcItem=c.box(0,0,102,30);
+            test::Check(color(false,ODS_DISABLED)==color(true,ODS_DISABLED),"disabled control changed with hover");
+        }
+    });
     run("Done closes only settings", [&] {
         HWND window = settings::g_hwnd;
         SendMessageW(window, WM_COMMAND, MAKEWPARAM(settings::kIdDone, BN_CLICKED), 0);

@@ -78,6 +78,7 @@ target_link_libraries(MouseSide PRIVATE
     dwmapi
     user32
     gdi32
+    gdiplus
     shell32
     ole32
     advapi32
@@ -117,7 +118,7 @@ if(BUILD_TESTING)
     add_executable(MouseSideRegression tests/regression.cpp "${APP_RC}")
     target_include_directories(MouseSideRegression PRIVATE ${APP_INCLUDES})
     target_compile_definitions(MouseSideRegression PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
-    target_link_libraries(MouseSideRegression PRIVATE dwmapi user32 gdi32 shell32 ole32 advapi32 comctl32 shlwapi)
+    target_link_libraries(MouseSideRegression PRIVATE dwmapi user32 gdi32 gdiplus shell32 ole32 advapi32 comctl32 shlwapi)
     if(MSVC)
         target_link_options(MouseSideRegression PRIVATE /MANIFEST:NO)
         target_compile_options(MouseSideRegression PRIVATE /utf-8 /W4 /permissive-)
