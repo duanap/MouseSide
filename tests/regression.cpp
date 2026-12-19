@@ -81,6 +81,8 @@ void Pump() { MSG msg{}; while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
 #include "../src/core/Config.cpp"
 #include "../src/core/KeyMapper.cpp"
 #include "../src/core/MouseHook.cpp"
+#include "../src/ui/Drawing.cpp"
+#include "../src/ui/ShortcutRecorder.cpp"
 #include "../src/ui/SettingsWindow.cpp"
 #include "../src/platform/TrayUI.cpp"
 #include "../src/main.cpp"
@@ -444,6 +446,21 @@ int wmain() {
         CaptureKey('D', false); CaptureKey('D', true);
         test::Check(g_config.button4.hotkey.vk == 'S' && g_config.button5.kind == ActionKind::Custom &&
                     g_config.button5.hotkey.vk == 'D', "second recording overwrote the first mapping");
+    });
+    run("Pause disables mapping controls and resume restores them", [&] {
+        settings::Show(g_hidden);
+        SetMappingEnabled(false);
+        HWND combo = GetDlgItem(settings::g_hwnd, settings::kIdCombo4);
+        HWND record = GetDlgItem(settings::g_hwnd, settings::kIdBtn5Record);
+        test::Check(combo && record && !IsWindowEnabled(combo) && !IsWindowEnabled(record), "pause UI mismatch");
+        SetMappingEnabled(true);
+        test::Check(IsWindowEnabled(combo) && IsWindowEnabled(record), "resume UI mismatch");
+    });
+    run("Done closes only settings", [&] {
+        HWND window = settings::g_hwnd;
+        SendMessageW(window, WM_COMMAND, MAKEWPARAM(settings::kIdDone, BN_CLICKED), 0);
+        test::Check(window && !IsWindow(window) && IsWindow(g_hidden), "Done action failed");
+        settings::Show(g_hidden);
     });
     run("Settings has an exit route independent of tray", [&] {
         settings::Show(g_hidden); HWND exitButton = nullptr;

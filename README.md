@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="resources/MouseSide.png" width="76" alt="">
+
 # MouseSide
 
 用鼠标侧键复制和粘贴。Windows 原生单文件工具，免安装，关闭窗口后驻留托盘。
@@ -8,15 +10,21 @@
 ![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4?style=flat-square)
 ![C++20](https://img.shields.io/badge/C%2B%2B20-Win32-0078D4?style=flat-square)
 
-**[下载 MouseSide.exe](https://github.com/duanap/MouseSide/raw/main/dist/MouseSide.exe)**　·　[更新日志](CHANGELOG.md)　·　[反馈问题](https://github.com/duanap/MouseSide/issues/new)
+**[历史便携版 v1.0.2](https://github.com/duanap/MouseSide/raw/main/dist/MouseSide.exe)**　·　[更新日志](CHANGELOG.md)　·　[反馈问题](https://github.com/duanap/MouseSide/issues/new)
 
 </div>
+
+## 当前源码
+
+v1.1.0 的设置窗口跟随系统明暗主题。鼠标图示中的蓝色标记区分两个侧键，快捷键按键帽显示。点击「完成」后程序继续在托盘运行。点击 GitHub 可在浏览器打开本仓库。
+
+上方下载保留旧版界面。新版请查看[发行记录](https://github.com/duanap/MouseSide/releases)或[从源码构建](docs/build.md)。
 
 ## 快速开始
 
 1. 将 `MouseSide.exe` 放在固定目录，双击打开设置。
 2. 在记事本中选中一段文字，按侧键 5 复制。将光标移到新的一行，按侧键 4 粘贴。
-3. 要换成其他操作，在对应按钮的「功能」列表中选择预设，或点击「录制」并按下快捷键。修改立即生效。
+3. 要换成其他操作，点击对应侧键的动作名称选择预设，或点击「录制」并按下快捷键。修改立即生效。
 
 | 默认侧键 | 功能 | 快捷键 |
 | --- | --- | --- |

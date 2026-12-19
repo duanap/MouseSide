@@ -8,7 +8,9 @@
 | src/core/KeyMapper.* | 生成快捷键文本，发送按键并恢复修饰键状态 |
 | src/core/Config.* | INI 配置 |
 | src/platform/Startup.cpp | 用户级开机启动 |
-| src/ui/SettingsWindow.* | 设置窗口和快捷键录制 |
+| src/ui/SettingsWindow.* | 窗口消息、设置与动作选择 |
+| src/ui/ShortcutRecorder.* | 快捷键捕获、取消、超时与结果交付 |
+| src/ui/Layout.h、Drawing.* | 逻辑坐标、明暗主题、键帽及侧键绘制 |
 | src/platform/TrayUI.* | 托盘、菜单与 Explorer 恢复 |
 | resources/ | 正常及暂停图标、资源编号、应用清单和资源脚本模板 |
 | cmake/ | 程序版本头文件模板 |

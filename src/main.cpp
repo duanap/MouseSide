@@ -255,6 +255,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR cmdLine, int) {
 
     MSG msg{};
     while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
+        if (settings::Navigate(msg)) continue;
         TranslateMessage(&msg);
         DispatchMessageW(&msg);
     }

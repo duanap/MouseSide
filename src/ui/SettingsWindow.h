@@ -14,6 +14,7 @@ void Show(HWND owner);
 void RefreshFromConfig();
 // 程序退出前关闭
 void CloseAll();
+bool Navigate(MSG& msg);
 
 }  // namespace settings
 }  // namespace ms
