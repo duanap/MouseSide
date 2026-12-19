@@ -19,6 +19,22 @@ namespace ms {
 namespace {
 
 AppConfig g_config{};
+// Only explicit user choices belong in the INI file.
+bool g_runtimePaused = false;
+
+void SyncRuntime() {
+    mousehook::SetMappings(g_config.button4, g_config.button5);
+    mousehook::SetEnabled(MappingActive());
+    tray::Update(MappingActive());
+    settings::RefreshFromConfig();
+}
+
+void PauseRuntime(HWND hwnd, const wchar_t* reason) {
+    g_runtimePaused = true;
+    SyncRuntime();
+    settings::Show(hwnd);
+    MessageBoxW(hwnd, reason, kAppName, MB_ICONWARNING | MB_OK);
+}
 HINSTANCE g_hInst = nullptr;
 HWND g_hidden = nullptr;
 UINT g_taskbarCreated = 0;
@@ -62,18 +78,14 @@ LRESULT CALLBACK HiddenProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     switch (msg) {
         case WM_MS_EXEC_MAPPING: {
             // 由钩子投递：在这里执行模拟输入，保证钩子回调足够轻量
-            if (!g_config.enabled || wp > 1) return 0;
+            if (!MappingActive() || wp > 1) return 0;
             const int index = static_cast<int>(wp);
             const Mapping& m = (index == 0) ? g_config.button4 : g_config.button5;
             if (!keymap::Execute(m)) {
-                g_config.enabled = false;
-                ApplyConfig();
-                settings::Show(hwnd);
-                MessageBoxW(hwnd,
+                PauseRuntime(hwnd,
                     L"快捷键输入未能完整发送，已暂停侧键映射，后续点击将恢复鼠标原始功能。\n"
                     L"高权限窗口、其他输入拦截程序或安全桌面可能限制模拟输入。\n"
-                    L"请返回普通应用后再启用映射。",
-                    kAppName, MB_ICONWARNING | MB_OK);
+                    L"请返回普通应用后再启用映射。");
             }
             return 0;
         }
@@ -99,8 +111,7 @@ LRESULT CALLBACK HiddenProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                     settings::Show(hwnd);
                     break;
                 case kMenuToggle:
-                    g_config.enabled = !g_config.enabled;
-                    ApplyConfig();
+                    SetMappingEnabled(!MappingActive());
                     break;
                 case kMenuExit:
                     DestroyWindow(hwnd);
@@ -110,10 +121,12 @@ LRESULT CALLBACK HiddenProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             }
             return 0;
         case WM_POWERBROADCAST:
-            // 睡眠唤醒后确认钩子仍然有效（正常情况下不会被移除）
-            if (wp == PBT_APMRESUMEAUTOMATIC && !mousehook::Installed()) {
-                mousehook::Install(hwnd);
-                ApplyConfig();
+            if (wp == PBT_APMRESUMEAUTOMATIC) {
+                mousehook::Uninstall();
+                if (!mousehook::Install(hwnd) && MappingActive())
+                    PauseRuntime(hwnd, L"唤醒后无法恢复鼠标监听。请重新启用映射。");
+                else
+                    SyncRuntime();
             }
             return TRUE;
         case WM_CLOSE:
@@ -152,17 +165,28 @@ AppConfig& GetConfig() {
     return g_config;
 }
 
+bool MappingActive() {
+    return g_config.enabled && !g_runtimePaused;
+}
+
+void SetMappingEnabled(bool enabled) {
+    if (enabled && !mousehook::Install(g_hidden)) {
+        PauseRuntime(g_hidden, L"鼠标监听初始化失败，请检查后重新启用映射。");
+        return;
+    }
+    g_runtimePaused = false;
+    g_config.enabled = enabled;
+    ApplyConfig();
+}
+
 void ApplyConfig() {
-    mousehook::SetEnabled(g_config.enabled);
-    mousehook::SetMappings(g_config.button4, g_config.button5);
-    tray::Update(g_config.enabled);
+    SyncRuntime();
     if (!config::Save(g_config)) {
         settings::Show(g_hidden);
         const std::wstring text = L"无法保存配置，当前映射修改仅在本次运行生效，原配置文件保持不变。\n"
             L"请检查文件是否只读、目录权限及磁盘空间：\n" + config::Path();
         MessageBoxW(g_hidden, text.c_str(), kAppName, MB_ICONWARNING | MB_OK);
     }
-    settings::RefreshFromConfig();
 }
 
 }  // namespace ms

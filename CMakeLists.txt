@@ -23,7 +23,7 @@ configure_file(resources/app.rc.in generated/app.rc @ONLY)
 set(APP_RC "${GEN}/app.rc")
 set_property(SOURCE "${APP_RC}" PROPERTY OBJECT_DEPENDS
     "${RES}/app.ico;${RES}/app_paused.ico;${GEN}/app.manifest")
-set(APP_INCLUDES "${CMAKE_CURRENT_SOURCE_DIR}/src" "${RES}" "${GEN}")
+set(APP_INCLUDES "${CMAKE_CURRENT_SOURCE_DIR}/src/core" "${CMAKE_CURRENT_SOURCE_DIR}/src/ui" "${CMAKE_CURRENT_SOURCE_DIR}/src/platform" "${CMAKE_CURRENT_SOURCE_DIR}/src" "${RES}" "${GEN}")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -40,21 +40,22 @@ endif()
 
 set(MOUSESIDE_SOURCES
     src/main.cpp
-    src/Config.cpp
-    src/KeyMapper.cpp
-    src/MouseHook.cpp
-    src/SettingsWindow.cpp
-    src/TrayUI.cpp
+    src/platform/Startup.cpp
+    src/core/Config.cpp
+    src/core/KeyMapper.cpp
+    src/core/MouseHook.cpp
+    src/ui/SettingsWindow.cpp
+    src/platform/TrayUI.cpp
     "${APP_RC}"
 )
 
 set(MOUSESIDE_HEADERS
     src/Common.h
-    src/Config.h
-    src/KeyMapper.h
-    src/MouseHook.h
-    src/SettingsWindow.h
-    src/TrayUI.h
+    src/core/Config.h
+    src/core/KeyMapper.h
+    src/core/MouseHook.h
+    src/ui/SettingsWindow.h
+    src/platform/TrayUI.h
     resources/resource.h
 )
 

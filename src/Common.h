@@ -110,5 +110,7 @@ const wchar_t* PresetLabel(PresetAction a);
 AppConfig& GetConfig();
 // 将当前配置应用到鼠标钩子与托盘图标，并写入配置文件
 void ApplyConfig();
+bool MappingActive();
+void SetMappingEnabled(bool enabled);
 
 }  // namespace ms

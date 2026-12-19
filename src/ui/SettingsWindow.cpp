@@ -627,8 +627,7 @@ LRESULT CALLBACK SettingsProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                 if (id == kIdBtn4Record) CaptureStart(hwnd, kIdCombo4);
                 else if (id == kIdBtn5Record) CaptureStart(hwnd, kIdCombo5);
                 else if (id == kIdChkEnable) {
-                    GetConfig().enabled = (SendMessageW(GetDlgItem(hwnd, id), BM_GETCHECK, 0, 0) == BST_CHECKED);
-                    ApplyConfig();
+                    SetMappingEnabled(!MappingActive());
                 } else if (id == kIdChkAutoStart) {
                     AppConfig& cfg = GetConfig();
                     const bool want = (SendMessageW(GetDlgItem(hwnd, id), BM_GETCHECK, 0, 0) == BST_CHECKED);
@@ -645,7 +644,7 @@ LRESULT CALLBACK SettingsProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                     const bool autoStart = cfg.autoStart;
                     config::ResetToDefault(cfg);
                     cfg.autoStart = autoStart;
-                    ApplyConfig();
+                    SetMappingEnabled(true);
                 } else if (id == kIdBtnExit) {
                     PostMessageW(GetWindow(hwnd, GW_OWNER), WM_COMMAND, kMenuExit, 0);
                 }
@@ -742,11 +741,11 @@ void RefreshFromConfig() {
     RefreshButton(kIdCombo5, kIdEdit5, cfg.button5);
 
     SendMessageW(GetDlgItem(g_hwnd, kIdChkEnable), BM_SETCHECK,
-                 cfg.enabled ? BST_CHECKED : BST_UNCHECKED, 0);
+                 MappingActive() ? BST_CHECKED : BST_UNCHECKED, 0);
     SendMessageW(GetDlgItem(g_hwnd, kIdChkAutoStart), BM_SETCHECK,
                  cfg.autoStart ? BST_CHECKED : BST_UNCHECKED, 0);
 
-    std::wstring status = cfg.enabled ? L"● 映射已启用" : L"○ 映射已暂停";
+    std::wstring status = MappingActive() ? L"● 映射已启用" : L"○ 映射已暂停";
     SetWindowTextW(GetDlgItem(g_hwnd, kIdStatus), status.c_str());
 }
 

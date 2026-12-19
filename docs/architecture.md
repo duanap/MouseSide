@@ -4,11 +4,12 @@
 | --- | --- |
 | src/main.cpp | 单实例、隐藏窗口、消息分发和生命周期 |
 | src/Common.h | 公共类型、消息编号及版本显示常量 |
-| src/MouseHook.* | 识别侧键，配对处理按下和松开 |
-| src/KeyMapper.* | 生成快捷键文本，发送按键并恢复修饰键状态 |
-| src/Config.* | INI 配置与用户级开机启动 |
-| src/SettingsWindow.* | 设置窗口和快捷键录制 |
-| src/TrayUI.* | 托盘、菜单与 Explorer 恢复 |
+| src/core/MouseHook.* | 识别侧键，配对处理按下和松开 |
+| src/core/KeyMapper.* | 生成快捷键文本，发送按键并恢复修饰键状态 |
+| src/core/Config.* | INI 配置 |
+| src/platform/Startup.cpp | 用户级开机启动 |
+| src/ui/SettingsWindow.* | 设置窗口和快捷键录制 |
+| src/platform/TrayUI.* | 托盘、菜单与 Explorer 恢复 |
 | resources/ | 正常及暂停图标、资源编号、应用清单和资源脚本模板 |
 | cmake/ | 程序版本头文件模板 |
 | tests/regression.cpp | 直接包含实现文件，替换测试中的系统调用 |

@@ -42,7 +42,12 @@ BOOL WINAPI Shell(DWORD message, PNOTIFYICONDATAW) {
     if (message == NIM_ADD) ++adds;
     return !shellFails && !(message == NIM_SETVERSION && versionFails);
 }
-HHOOK WINAPI Hook(int, HOOKPROC, HINSTANCE, DWORD) { return reinterpret_cast<HHOOK>(1); }
+int hookCalls = 0;
+bool failHook = false;
+HHOOK WINAPI Hook(int, HOOKPROC, HINSTANCE, DWORD) {
+    ++hookCalls;
+    return failHook ? nullptr : reinterpret_cast<HHOOK>(1);
+}
 BOOL WINAPI Unhook(HHOOK) { return TRUE; }
 BOOL WINAPI Menu(HMENU, UINT, int, int, int, HWND, const RECT*) { ++menus; return TRUE; }
 BOOL WINAPI Foreground(HWND) { return TRUE; }
@@ -72,11 +77,12 @@ void Pump() { MSG msg{}; while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
 #define SHGetKnownFolderPath test::Folder
 #define SetWindowsHookExW test::Hook
 #define UnhookWindowsHookEx test::Unhook
-#include "../src/Config.cpp"
-#include "../src/KeyMapper.cpp"
-#include "../src/MouseHook.cpp"
-#include "../src/SettingsWindow.cpp"
-#include "../src/TrayUI.cpp"
+#include "../src/platform/Startup.cpp"
+#include "../src/core/Config.cpp"
+#include "../src/core/KeyMapper.cpp"
+#include "../src/core/MouseHook.cpp"
+#include "../src/ui/SettingsWindow.cpp"
+#include "../src/platform/TrayUI.cpp"
 #include "../src/main.cpp"
 
 LRESULT CaptureKey(unsigned vk, bool up, bool pump = true) {
@@ -276,9 +282,40 @@ int wmain() {
     run("Input failure pauses mapping and reports once", [&] {
         g_config.enabled = true; test::sendMode = 1; const int before = test::boxes;
         HiddenProc(g_hidden, WM_MS_EXEC_MAPPING, 0, 0);
-        test::Check(!g_config.enabled && test::boxes == before + 1, "input failure was ignored");
+        test::Check(g_config.enabled && !MappingActive() && test::boxes == before + 1, "input failure was ignored");
         HiddenProc(g_hidden, WM_MS_EXEC_MAPPING, 0, 0);
         test::Check(test::boxes == before + 1, "queued mappings repeated the error");
+    });
+    run("Saving unrelated preferences preserves runtime pause", [&] {
+        g_config.enabled = true;
+        g_runtimePaused = true;
+        ApplyConfig();
+        AppConfig disk{};
+        config::Load(disk);
+        test::Check(!MappingActive() && disk.enabled, "temporary pause persisted");
+        SetMappingEnabled(true);
+        test::Check(MappingActive(), "manual resume failed");
+    });
+    run("Wake replaces an existing hook without saving", [&] {
+        mousehook::Install(g_hidden);
+        const int before = test::hookCalls;
+        HiddenProc(g_hidden, WM_POWERBROADCAST, PBT_APMRESUMEAUTOMATIC, 0);
+        test::Check(test::hookCalls == before + 1 && mousehook::Installed() &&
+                    test::iniWrites == 0, "stale hook or unnecessary save");
+    });
+    run("Failed wake can be recovered from tray", [&] {
+        test::failHook = true;
+        HiddenProc(g_hidden, WM_POWERBROADCAST, PBT_APMRESUMEAUTOMATIC, 0);
+        test::failHook = false;
+        test::Check(!MappingActive() && g_config.enabled, "wake failure not isolated");
+        HiddenProc(g_hidden, WM_COMMAND, kMenuToggle, 0);
+        test::Check(MappingActive() && mousehook::Installed(), "tray recovery failed");
+    });
+    run("Wake respects manual pause", [&] {
+        SetMappingEnabled(false);
+        HiddenProc(g_hidden, WM_POWERBROADCAST, PBT_APMRESUMEAUTOMATIC, 0);
+        test::Check(!MappingActive() && !g_config.enabled, "manual pause lost");
+        SetMappingEnabled(true);
     });
     run("Pause preserves the swallowed down-up pair", [&] {
         mousehook::Uninstall(); mousehook::g_target = g_hidden;
