@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="resources/MouseSide.png" width="76" alt="">
+<img src="resources/MouseSide.png" width="76" alt="MouseSide 米白色双侧键鼠标">
 
 # MouseSide
 
