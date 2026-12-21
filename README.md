@@ -10,7 +10,7 @@
 ![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4?style=flat-square)
 ![C++20](https://img.shields.io/badge/C%2B%2B20-Win32-0078D4?style=flat-square)
 
-**[下载 v1.1.1（Windows x64 ZIP）](https://github.com/duanap/MouseSide/releases/download/v1.1.1/MouseSide-v1.1.1-windows-x64.zip)**　·　[更新日志](CHANGELOG.md)　·　[反馈问题](https://github.com/duanap/MouseSide/issues/new)
+**[下载最新正式版（Windows x64）](https://github.com/duanap/MouseSide/releases/latest)**　·　[更新日志](CHANGELOG.md)　·　[反馈问题](https://github.com/duanap/MouseSide/issues/new)
 
 </div>
 
