@@ -1,20 +1,26 @@
 <div align="center">
 
-<img src="resources/MouseSide.png" width="76" alt="MouseSide 米白色双侧键鼠标">
+<img src="resources/MouseSide.png" width="84" alt="MouseSide 米白色双侧键鼠标">
 
 # MouseSide
 
 用鼠标侧键复制和粘贴。Windows 原生单文件工具，免安装，关闭窗口后驻留托盘。
 
+[![CI](https://github.com/duanap/MouseSide/actions/workflows/ci.yml/badge.svg)](https://github.com/duanap/MouseSide/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/License-MIT-287745?style=flat-square)](LICENSE)
-![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4?style=flat-square)
-![C++20](https://img.shields.io/badge/C%2B%2B20-Win32-0078D4?style=flat-square)
+![Windows 10 和 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square)
+![x64](https://img.shields.io/badge/架构-x64-555555?style=flat-square)
+![原生 Win32](https://img.shields.io/badge/C%2B%2B20-Win32-0078D4?style=flat-square)
 
 **[下载 v1.1.2（Windows x64 ZIP）](https://github.com/duanap/MouseSide/releases/download/v1.1.2/MouseSide-v1.1.2-windows-x64.zip)**　·　[更新日志](CHANGELOG.md)　·　[反馈问题](https://github.com/duanap/MouseSide/issues/new)
 
 </div>
 
-## 当前源码
+![MouseSide v1.1.2 浅色与深色设置窗口，显示侧键映射、常规设置和 GitHub 入口](docs/images/settings.png)
+
+*左侧为浅色模式，右侧为深色模式。预览由 MouseSide v1.1.2 的原生界面代码在 Windows 上离屏绘制，侧键 4 默认粘贴，侧键 5 默认复制。*
+
+## 设置窗口
 
 设置窗口跟随系统明暗主题。鼠标图示中的蓝色标记区分两个侧键，快捷键按键帽显示。点击「完成」后程序继续在托盘运行。点击 GitHub 可在浏览器打开本仓库。
 
